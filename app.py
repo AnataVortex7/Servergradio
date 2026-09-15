@@ -428,7 +428,7 @@ def launch_tailscale_background():
         sock_file = os.path.join(tailscale_dir, "tailscaled.sock")
         
         # Create pure-Python Tailscale connector — no bash dependency
-        helper_script = "/root/connect_tailnet.py"
+        helper_script = "/tmp/connect_tailnet.py"
         _ts_path  = tailscale_path
         _sock     = sock_file
         connect_py = f"""#!/usr/bin/env python3
@@ -471,10 +471,10 @@ else:
         authkey = os.environ.get("TAILSCALE_AUTHKEY", "").strip()
         if authkey:
             print("[Tailscale] Auth key found in env. Authenticating with Tailnet...")
-            subprocess.run(["/root/connect_tailnet.sh", authkey])
+            subprocess.run(["python3", "/tmp/connect_tailnet.py", authkey])
         else:
             print("[Tailscale] No Auth key found in env. Tailscale daemon is running idle.")
-            print("[Tailscale] You can connect later via bot terminal by running: ./connect_tailnet.sh <your-auth-key>")
+            print("[Tailscale] You can connect later via bot terminal by running: python3 /tmp/connect_tailnet.py <your-auth-key>")
     except Exception as e:
         print(f"[Tailscale] Error setting up Tailscale: {e}")
 
