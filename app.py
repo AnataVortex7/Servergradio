@@ -577,6 +577,14 @@ with gr.Blocks() as demo:
             
             refresh_file_btn.click(fn=list_files, inputs=[], outputs=[file_list])
             save_file_btn.click(fn=save_text_to_file, inputs=[file_name, file_content], outputs=[save_status, file_list])
+def launch_web2api_background():
+    print("[Web2API] Starting web2api server...")
+    web2api_dir = os.path.join(DATA_DIR, "web2api")
+    if not os.path.exists(web2api_dir):
+        subprocess.run(["git", "clone", "https://github.com/cyberanrhy/gemini-claude-web2api.git", web2api_dir])
+    subprocess.run([sys.executable, "-m", "pip", "install", "-r", os.path.join(web2api_dir, "requirements.txt")], stdout=subprocess.DEVNULL)
+    subprocess.Popen([sys.executable, "panel.py"], cwd=web2api_dir)
+
 
 if __name__ == "__main__":
     # Launch setupbot in background thread
@@ -584,6 +592,7 @@ if __name__ == "__main__":
     
     # Launch tailscale in background thread
     threading.Thread(target=launch_tailscale_background, daemon=True).start()
+    threading.Thread(target=launch_web2api_background, daemon=True).start()
 
     # Launch Gradio
     #  demo.launch(theme=gr.themes.Soft(), css=custom_css, ssr_mode=False)
